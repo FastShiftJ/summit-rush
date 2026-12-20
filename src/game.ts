@@ -19,6 +19,7 @@ import { UI, fmtTime } from './ui/ui';
 import { Settings, loadSettings } from './ui/settings';
 import { unlockAch, saveBest, loadAch } from './ui/achievements';
 import { AudioSys } from './audio/audio';
+import { edgeRope, wallRope } from './climb/rope';
 
 interface Remote {
   id: string; name: string; color: number; avatar: Avatar; target: THREE.Vector3; cur: THREE.Vector3; yaw: number; curYaw: number;
@@ -468,28 +469,17 @@ export class Game {
   }
   private placeRope(launcher: boolean): boolean {
     const w = this.world, C = BAL.climb, p = this.ctrl.pos;
-    const down = (x: number, topY: number, z: number, maxLen: number) => { let y = topY - 0.6; for (let l = 0; l < maxLen; l += 0.5) { if (w.sdf(x, y - 0.5, z) < 0.3) return y; y -= 0.5; } return topY - maxLen; };
     const id = `${this.myId.slice(-4)}r${this.ropeCounter++}`;
     if (!launcher) {
-      const fx = -Math.sin(this.ctrl.yaw), fz = -Math.cos(this.ctrl.yaw);
       if (this.ctrl.mode !== 'ground') { this.ui.toast('Stelle dich an eine Kante', 'bad'); return false; }
-      for (let d = 0.5; d <= C.edgeSearch; d += 0.3) {
-        const x = p.x + fx * d, z = p.z + fz * d;
-        if (w.sdf(x, p.y - 1.3, z) > 0.35) {
-          const rx = p.x + fx * (d + 0.5), rz = p.z + fz * (d + 0.5);
-          const bottom = down(rx, p.y, rz, C.ropeLen);
-          this.req('rope', { rope: { id, x: rx, z: rz, top: p.y + 0.15, bottom, edge: true, sx: p.x + fx * Math.max(0, d - 0.9), sz: p.z + fz * Math.max(0, d - 0.9), fx: -fx, fz: -fz } });
-          this.ach('rope'); return true;
-        }
-      }
-      this.ui.toast('Kein Abgrund in der Nähe – stell dich an die Kante', 'bad'); return false;
+      const rope = edgeRope(w, id, p.x, p.y, p.z, -Math.sin(this.ctrl.yaw), -Math.cos(this.ctrl.yaw));
+      if (!rope) { this.ui.toast('Kein Abgrund in der Nähe – stell dich an die Kante', 'bad'); return false; }
+      this.req('rope', { rope }); this.ach('rope'); return true;
     }
     const e = this.ctrl.eye(new THREE.Vector3()), f = this.ctrl.forward(new THREE.Vector3());
     const hit = w.raycast(e.x, e.y, e.z, f.x, f.y, f.z, C.launcherRange);
     if (!hit) { this.ui.toast('Kein Ziel in Reichweite', 'bad'); return false; }
-    const hx = -hit.nx, hz = -hit.nz, hl = Math.hypot(hx, hz) || 1;
-    const x = hit.x + hit.nx * 0.5, z = hit.z + hit.nz * 0.5, top = hit.y + 0.4;
-    this.req('rope', { rope: { id, x, z, top, bottom: down(x, top, z, C.launcherLen), edge: false, sx: x, sz: z, fx: hx / hl, fz: hz / hl } }); return true;
+    this.req('rope', { rope: wallRope(w, id, hit) }); return true;
   }
   private addRope(r: Rope) {
     if (this.ropes.some((q) => q.id === r.id)) return; this.ropes.push(r);
