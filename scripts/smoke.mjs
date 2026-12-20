@@ -1,0 +1,23 @@
+// Headless-Smoke-Test: node scripts/smoke.mjs [url] [out.png]
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const url = process.argv[2] || 'http://127.0.0.1:4173/?debug';
+const out = process.argv[3] || 'smoke.png';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(m.type() + ': ' + m.text()); });
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+await page.goto(url);
+await page.screenshot({ path: out.replace('.png', '-menu.png') });
+await page.click('#b-solo'); await page.fill('#seed', 'TEST42'); await page.click('#go');
+const t0 = Date.now();
+await page.waitForFunction(() => window.__game && window.__game.state === 'playing', null, { timeout: 120000 });
+console.log('loaded in', Date.now() - t0, 'ms');
+await page.waitForTimeout(3000);
+const info = await page.evaluate(() => { const g = window.__game; return { pos: g.ctrl.pos.toArray(), mode: g.ctrl.mode, chunks: g.terrain.chunks.size, spawn: g.world.spawn, camps: g.world.camps.map(c => [c.x, c.y, c.z]), outerR: g.world.outerR, luggage: g.world.luggage.length, props: g.world.props.length }; });
+console.log(JSON.stringify(info));
+await page.screenshot({ path: out });
+console.log('errors:', errors.slice(0, 10));
+await browser.close();
