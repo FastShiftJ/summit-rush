@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { World, Prop } from './worldgen';
 import { makeSuitcase } from '../items/models';
 import { hashSeed } from './rng';
@@ -15,7 +15,7 @@ function colored(g: THREE.BufferGeometry, hex: number, tx = 0, ty = 0, tz = 0, r
   out.deleteAttribute('uv');
   return out;
 }
-function merge(parts: THREE.BufferGeometry[]) { const m = mergeGeometries(parts, false)!; m.computeVertexNormals(); return m; }
+function merge(parts: THREE.BufferGeometry[]) { const m = mergeGeometries(parts, false)!; return toCreasedNormals(m, Math.PI / 2.6); }
 
 const geos: Record<string, () => THREE.BufferGeometry> = {
   palm: () => {
@@ -31,9 +31,9 @@ const geos: Record<string, () => THREE.BufferGeometry> = {
   jtree: () => {
     const p: THREE.BufferGeometry[] = [colored(new THREE.CylinderGeometry(0.45, 0.8, 7.5, 7), 0x5b4228, 0, 3.75, 0)];
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; p.push(colored(new THREE.ConeGeometry(0.5, 2.6, 5), 0x4d3822, Math.cos(a) * 1.0, 1.0, Math.sin(a) * 1.0, Math.sin(a) * 0.8, -Math.cos(a) * 0.8)); }
-    p.push(colored(new THREE.IcosahedronGeometry(3.0, 1), 0x1f6b2a, 0, 8.6, 0));
-    p.push(colored(new THREE.IcosahedronGeometry(2.2, 1), 0x2a8036, 1.9, 7.6, 0.8));
-    p.push(colored(new THREE.IcosahedronGeometry(2.0, 1), 0x1b5e26, -1.8, 7.9, -1.1));
+    p.push(colored(new THREE.IcosahedronGeometry(3.0, 3), 0x1f6b2a, 0, 8.6, 0));
+    p.push(colored(new THREE.IcosahedronGeometry(2.2, 3), 0x2a8036, 1.9, 7.6, 0.8));
+    p.push(colored(new THREE.IcosahedronGeometry(2.0, 3), 0x1b5e26, -1.8, 7.9, -1.1));
     return merge(p);
   },
   pine: () => {
@@ -52,7 +52,7 @@ const geos: Record<string, () => THREE.BufferGeometry> = {
     colored(new THREE.IcosahedronGeometry(0.7, 0), 0x2f7d32, 0, 0.5, 0), colored(new THREE.IcosahedronGeometry(0.55, 0), 0x3a8f3a, 0.55, 0.4, 0.2), colored(new THREE.IcosahedronGeometry(0.5, 0), 0x2a6e2e, -0.5, 0.35, -0.25),
   ]),
   rock: () => {
-    const g = new THREE.IcosahedronGeometry(1, 1); const pos = g.attributes.position;
+    const g = new THREE.IcosahedronGeometry(1, 3); const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       const k = 1 + 0.2 * Math.sin(x * 5.1 + z * 3.7) * Math.cos(y * 4.3 + x * 2.9);
@@ -82,7 +82,7 @@ export class Scenery {
     world.populate();
     const byKind = new Map<string, Prop[]>();
     for (const p of world.props) { if (!byKind.has(p.kind)) byKind.set(p.kind, []); byKind.get(p.kind)!.push(p); }
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), e = new THREE.Euler();
     for (const [kind, list] of byKind) {
       const mk = geos[kind]; if (!mk) continue;
@@ -134,7 +134,7 @@ export class Scenery {
 
   private makeCamp(x: number, y: number, z: number) {
     const g = new THREE.Group(); g.position.set(x, y, z);
-    const stone = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 1, flatShading: true });
+    const stone = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 1 });
     for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.28; const r = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), stone); r.position.set(Math.cos(a) * 1.0, 0.12, Math.sin(a) * 1.0); r.castShadow = true; g.add(r); }
     const wood = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 1 });
     for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.3, 6), wood); l.rotation.z = Math.PI / 2.4; l.rotation.y = i * 1.57; l.position.y = 0.2; l.castShadow = true; g.add(l); }

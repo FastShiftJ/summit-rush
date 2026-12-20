@@ -258,18 +258,18 @@ export class PlayerController {
     const g = this.tmp.set(tmpG.x, tmpG.y, tmpG.z);
     const hdir = this.tmp2.set(-this.grabN.x, 0, -this.grabN.z);
     // Wand verloren → Mantle über Kante oder Absturz
-    if (sd > 0.95) {
+    if (sd > 1.3) {
       if (inp.fwd > 0.2 && hdir.lengthSq() > 0.01) {
         hdir.normalize();
         const ox = chest.x + hdir.x * 0.55, oz = chest.z + hdir.z * 0.55;
         const hit = w.raycast(ox, chest.y + 0.6, oz, 0, -1, 0, 2.4);
-        if (hit && hit.ny > 0.6) { this.pos.set(hit.x, hit.y + 0.05, hit.z); this.mode = 'ground'; this.vel.set(hdir.x * 1.2, 0, hdir.z * 1.2); this.ev.step(0); return; }
+        if (hit && hit.ny > 0.45) { this.pos.set(hit.x, hit.y + 0.05, hit.z); this.mode = 'ground'; this.vel.set(hdir.x * 1.2, 0, hdir.z * 1.2); this.ev.step(0); return; }
       }
-      this.why = 'sd>0.95 ' + sd.toFixed(2); this.mode = 'air'; this.fallTop = this.pos.y; this.regrab = 0.1; return;
+      this.why = 'sd>1.3 ' + sd.toFixed(2); this.mode = 'air'; this.fallTop = this.pos.y; this.regrab = 0.1; return;
     }
     this.grabN.lerp(g, 1 - Math.exp(-14 * dt)).normalize();
     const n = this.grabN;
-    if (n.y > 0.74) { this.why = 'flat'; this.mode = 'ground'; this.vel.set(0, 0, 0); return; }
+    if (n.y > 0.8) { this.why = 'flat'; this.mode = 'ground'; this.vel.set(0, 0, 0); return; }
     // Oberfläche an der Brust
     const px = chest.x - g.x * sd, py = chest.y - g.y * sd, pz = chest.z - g.z * sd;
     this.grabMat = w.materialAt(px, py, pz, n.y);
@@ -333,7 +333,7 @@ export class PlayerController {
       const c2y = this.pos.y + 1.15;
       const s2 = w.sdf(this.pos.x, c2y, this.pos.z);
       w.grad(this.pos.x, c2y, this.pos.z, tmpG);
-      const corr = Math.max(-4 * dt, Math.min(4 * dt, s2 - C.hangDist));
+      const corr = Math.max(-8 * dt, Math.min(8 * dt, s2 - C.hangDist));
       this.pos.x -= tmpG.x * corr; this.pos.y -= tmpG.y * corr; this.pos.z -= tmpG.z * corr;
     }
     this.vel.set(0, 0, 0);

@@ -11,7 +11,7 @@ interface Chunk {
 /** Streamt Terrain-Chunks (Surface-Nets in Web-Workern) und verwaltet Physik-Collider im Nahbereich. */
 export class Terrain {
   group = new THREE.Group();
-  material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, flatShading: true });
+  material = makeTerrainMaterial();
   chunks = new Map<string, Chunk>();
   private workers: Worker[] = [];
   private inflight: number[] = [];
@@ -107,4 +107,42 @@ export class Terrain {
   }
 
   dispose() { for (const w of this.workers) w.terminate(); for (const c of this.chunks.values()) { c.mesh.geometry.dispose(); if (c.collider && this.physics?.ready) this.physics.removeCollider(c.collider); } }
+}
+
+
+/** Glatt schattiertes Gelände mit prozeduralem Detail (Körnung, Schichtung, Bump) – wirkt wie Fels statt Low-Poly-Facetten. */
+function makeTerrainMaterial(): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(position, 1.0)).xyz;');
+    const noise = `
+varying vec3 vWP;
+float h3(vec3 p){ p = fract(p*0.3183099+0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ return 0.5*vn(p)+0.25*vn(p*2.03)+0.125*vn(p*4.1)+0.0625*vn(p*8.3); }
+`;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>' + noise)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float dn = fbm(vWP*0.9);
+  float st = vn(vec3(vWP.x*0.15, vWP.y*1.6, vWP.z*0.15));
+  diffuseColor.rgb *= 0.74 + 0.42*dn + 0.12*st;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  {
+    vec3 q = vWP*1.7;
+    float b0 = fbm(q);
+    vec3 dx = dFdx(vWP), dy = dFdy(vWP);
+    float bx = fbm(q+dx*1.7)-b0, by = fbm(q+dy*1.7)-b0;
+    vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+    vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+    float det = dot(sx, r1);
+    vec3 grad = sign(det)*(bx*r1 + by*r2);
+    normal = normalize(abs(det)*normal - 0.3*grad);
+  }`);
+  };
+  return m;
 }

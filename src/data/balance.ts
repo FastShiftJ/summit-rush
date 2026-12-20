@@ -2,7 +2,7 @@
 export const BAL = {
   world: {
     chunk: 32,                // Chunk-Kantenlänge (m)
-    maxDisp: 4.4,             // max. 3D-Noise-Verschiebung der Wand (m)
+    maxDisp: 2.1,             // max. 3D-Noise-Verschiebung der Wand (m)
     biomeHeights: [3, 40, 112, 190, 266, 322], // Start/Ende der 5 Biome (Höhe in m)
     wallsPerBiome: [2, 3, 4, 4, 3],
     shelfWidth: 14, ledgeWidth: [3.6, 5.4], wallWidth: [5, 7], beachWidth: 38, domeRadius: 14,

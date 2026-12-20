@@ -87,7 +87,7 @@ export class Ambient {
       const g = new THREE.BufferGeometry(); const p = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - 0.5) * box; p[i * 3 + 1] = (Math.random() - 0.5) * box; p[i * 3 + 2] = (Math.random() - 0.5) * box; }
       g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-      const m = new THREE.PointsMaterial({ size, color, transparent: true, opacity: 0.9, depthWrite: false, blending: blend, sizeAttenuation: true, fog: true });
+      const m = new THREE.PointsMaterial({ size: size * 0.8, color, map: softDot(), alphaTest: 0.02, transparent: true, opacity: 0.85, depthWrite: false, blending: blend, sizeAttenuation: true, fog: true });
       const pts = new THREE.Points(g, m); pts.frustumCulled = false; this.group.add(pts);
       this.sets.push({ pts, n, vel: new Float32Array(n * 3), speed: 1, box, kind });
     };
@@ -134,4 +134,16 @@ export class Ambient {
   recenter(cam: THREE.Vector3) {
     for (const s of this.sets) { const a = s.pts.geometry.attributes.position.array as Float32Array; for (let i = 0; i < s.n; i++) { a[i * 3] += cam.x; a[i * 3 + 1] += cam.y; a[i * 3 + 2] += cam.z; } s.pts.geometry.attributes.position.needsUpdate = true; }
   }
+}
+
+
+let dotTex: THREE.Texture | null = null;
+/** Weiche runde Partikel statt eckiger Quadrate. */
+function softDot(): THREE.Texture {
+  if (dotTex) return dotTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d')!; const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,0.7)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  dotTex = new THREE.CanvasTexture(c); return dotTex;
 }

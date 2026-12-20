@@ -126,12 +126,12 @@ export class World {
     return out;
   }
   n3f(x: number, y: number, z: number): number {
-    return (this.noise.n3(x * 0.085, y * 0.14, z * 0.085) + 0.38 * this.noise2.n3(x * 0.2, y * 0.2, z * 0.2)) / 1.38;
+    return (this.noise.n3(x * 0.06, y * 0.085, z * 0.06) + 0.22 * this.noise2.n3(x * 0.17, y * 0.19, z * 0.17)) / 1.22;
   }
   sdfCol(x: number, y: number, z: number, c: Column): number {
     const s0 = (y - c.h) * c.gs;
     if (s0 > SKIP || s0 < -SKIP) return s0;
-    const A = 0.5 + (BAL.world.maxDisp - 0.5) * c.wall;
+    const A = 0.4 + (BAL.world.maxDisp - 0.4) * c.wall;
     return s0 + A * this.n3f(x, y, z);
   }
   sdf(x: number, y: number, z: number): number { return this.sdfCol(x, y, z, this.column(x, z)); }

@@ -39,7 +39,7 @@ if (rope) {
   let reached = false;
   for (let i = 0; i < 60; i++) {
     await page.waitForTimeout(500);
-    const s = await ev(() => { const c = window.__game.ctrl; return { m: c.mode, y: +c.pos.y.toFixed(1), st: +window.__game.status.stamina.toFixed(2) }; });
+    const s = await ev(() => { const c = window.__game.ctrl; return { why: c.why, m: c.mode, y: +c.pos.y.toFixed(1), st: +window.__game.status.stamina.toFixed(2) }; });
     if (i % 4 === 0) console.log(JSON.stringify(s), 'top', rope.top);
     if (s.m === 'ground' && s.y > rope.top - 0.5) { reached = true; break; }
   }
