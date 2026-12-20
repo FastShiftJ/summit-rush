@@ -19,6 +19,7 @@ import { UI, fmtTime } from './ui/ui';
 import { Settings, loadSettings } from './ui/settings';
 import { unlockAch, saveBest, loadAch } from './ui/achievements';
 import { AudioSys } from './audio/audio';
+import { TouchControls } from './ui/touch';
 import { edgeRope, wallRope } from './climb/rope';
 
 interface Remote {
@@ -64,6 +65,7 @@ export class Game {
   fpHands = new THREE.Group(); fpItem: THREE.Group | null = null; fpItemId: ItemId | null = null; torchLight!: THREE.PointLight;
   lastLand = 0; shake = 0; hurtV = 0; learned = new Set<string>(); tOld = performance.now(); frameN = 0;
   stormSeed = 0; fovCur = 75;
+  touchMode = false; touch = { x: 0, y: 0, sprint: false, fast: false };
 
   constructor() {
     this.ui = new UI(this.s, {
@@ -74,6 +76,8 @@ export class Game {
     }, (k) => { this.audio.start(); this.audio.ui(k); });
     this.bindInput();
     addEventListener('pagehide', () => this.net?.close());
+    addEventListener('touchstart', () => this.enableTouch(), { once: true, passive: true });
+    if (matchMedia('(pointer: coarse)').matches) this.enableTouch();
     this.ui.showMain();
     this.audio.volume = this.s.volume;
   }
@@ -302,15 +306,23 @@ export class Game {
     addEventListener('mousemove', (e) => { if (this.locked) { this.mdx += e.movementX; this.mdy += e.movementY; } });
     addEventListener('wheel', (e) => { if (this.state === 'playing' && this.locked) this.inv.select(this.inv.sel + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
+      if (this.touchMode) return;
       const was = this.locked; this.locked = document.pointerLockElement === this.canvas;
       if (was && !this.locked && this.state === 'playing' && !this.backpackOpen) this.pause();
     });
   }
-  private requestLock() { try { const p: any = this.canvas.requestPointerLock(); p?.catch?.(() => {}); } catch { /* ignore */ } }
-  private exitLock() { if (document.pointerLockElement) document.exitPointerLock(); }
-  private pause() { if (this.state !== 'playing') return; this.paused = true; this.ui.showPause(this.multi); }
+  private enableTouch() {
+    if (this.touchMode) return; this.touchMode = true; document.body.classList.add('touch');
+    new TouchControls(this, this.ui.hud); this.locked = true; this.tpv = false;
+    this.ui.setControlsHint(false);
+  }
+  private requestLock() {
+    if (this.touchMode) { this.locked = true; return; } try { const p: any = this.canvas.requestPointerLock(); p?.catch?.(() => {}); } catch { /* ignore */ } }
+  private exitLock() {
+    if (this.touchMode) return; if (document.pointerLockElement) document.exitPointerLock(); }
+  pause() { if (this.state !== 'playing') return; this.paused = true; this.ui.showPause(this.multi); }
   resume() { this.paused = false; this.ui.hideScreen(); this.requestLock(); }
-  private toggleBackpack() {
+  toggleBackpack() {
     this.backpackOpen = !this.backpackOpen; this.packPick = -1;
     if (this.backpackOpen) { this.exitLock(); this.refreshBackpack(); } else { this.ui.showBackpack(false); this.requestLock(); }
   }
@@ -566,7 +578,8 @@ export class Game {
     const alive = c.mode !== 'ko' && c.mode !== 'dead';
     const kb = (a: string, b: string) => (this.keys.has(a) ? 1 : 0) - (this.keys.has(b) ? 1 : 0);
     const inputOn = (this.locked || this.backpackOpen === false) && !this.paused;
-    const inp: Input = { fwd: inputOn ? kb('KeyW', 'KeyS') : 0, right: inputOn ? kb('KeyD', 'KeyA') : 0, jump: this.jumpEdge && inputOn, sprint: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'), grab: this.mouse[0] && this.locked, sit: this.sitEdge };
+    const cl = (v: number) => Math.max(-1, Math.min(1, v));
+    const inp: Input = { fwd: inputOn ? cl(kb('KeyW', 'KeyS') + this.touch.y) : 0, right: inputOn ? cl(kb('KeyD', 'KeyA') + this.touch.x) : 0, jump: this.jumpEdge && inputOn, sprint: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.touch.sprint || this.touch.fast, grab: this.mouse[0] && this.locked, sit: this.sitEdge };
     this.jumpEdge = false; this.sitEdge = false;
 
     // ---- Umgebung
