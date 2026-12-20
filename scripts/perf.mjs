@@ -1,0 +1,18 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+await page.goto('http://127.0.0.1:4173/?debug');
+await page.click('#b-solo'); await page.fill('#seed', 'TEST42');
+const q = process.argv[2] || 'medium';
+await page.evaluate((q) => { localStorage.setItem('summitrush.settings.v1', JSON.stringify({ quality: q })); }, q);
+await page.reload(); await page.click('#b-solo'); await page.fill('#seed', 'TEST42');
+const t0 = Date.now(); await page.click('#go');
+await page.waitForFunction(() => window.__game && window.__game.state === 'playing', null, { timeout: 120000 });
+console.log('quality', q, 'bereit nach', Date.now() - t0, 'ms');
+await page.waitForFunction(() => window.__game.terrain.progressAll() > 0.999, null, { timeout: 120000 });
+console.log('gesamte Insel nach', Date.now() - t0, 'ms');
+const r = await page.evaluate(() => { const g = window.__game; let tris = 0, verts = 0, vis = 0; for (const c of g.terrain.chunks.values()) { tris += c.idx.length / 3; verts += c.pos.length / 3; } const info = g.renderer.info; return { chunks: g.terrain.chunks.size, tris, verts, mb: +((verts * 36 + tris * 12) / 1048576).toFixed(1), draw: info.render.calls, rtris: info.render.triangles, geoms: info.memory.geometries }; });
+console.log(JSON.stringify(r));
+await browser.close();

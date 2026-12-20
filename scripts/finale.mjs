@@ -1,0 +1,33 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const errors = []; page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+await page.goto('http://127.0.0.1:4173/?debug');
+await page.click('#b-solo'); await page.fill('#seed', 'TEST42'); await page.click('#go');
+await page.waitForFunction(() => window.__game && window.__game.state === 'playing', null, { timeout: 120000 });
+const ev = (f, a) => page.evaluate(f, a);
+const waitFor = async (f, a, to = 60000) => { const t = Date.now(); while (Date.now() - t < to) { if (await page.evaluate(f, a)) return true; await page.waitForTimeout(250); } return false; };
+const ok = (name, cond, extra = '') => console.log((cond ? 'PASS ' : 'FAIL ') + name + ' ' + extra);
+await ev(() => { window.__sr.lockFake(); });
+// Lava prüfen
+const lava = await ev(() => { const g = window.__game; const p = g.world.pools.find(q => q.kind === 'lava'); if (!p) return null; g.ctrl.teleport(new g.ctrl.pos.constructor(p.x, p.y + 0.5, p.z)); g.status.reset(0); return { n: g.world.pools.filter(q => q.kind === 'lava').length, w: g.world.pools.filter(q => q.kind === 'water').length }; });
+console.log('pools', JSON.stringify(lava));
+await waitFor(() => window.__game.status.v.injury > 0.1, null, 20000).then((r) => ok('Lava verletzt', r));
+// Gipfel + Signalfackel
+await ev(() => { const g = window.__game; g.status.reset(0); const s = g.world.summit; g.ctrl.teleport(new g.ctrl.pos.constructor(s.x + 2, s.y + 1, s.z)); g.inv.clear(); g.inv.slots[0] = 'flare'; g.inv.sel = 0; });
+await waitFor(() => window.__game.ctrl.mode === 'ground');
+await page.waitForTimeout(500);
+await page.screenshot({ path: '/tmp/claude-0/s/843453289033/scratchpad/fin-1.png' });
+await ev(() => window.__game.useHeld(true));
+await page.waitForTimeout(2500);
+await page.screenshot({ path: '/tmp/claude-0/s/843453289033/scratchpad/fin-2.png' });
+ok('Win ausgelöst', await ev(() => window.__game.won));
+await ev(() => { window.__game.winT = 8.5; });
+await waitFor(() => window.__game.state === 'over', null, 30000);
+ok('Zusammenfassung', await ev(() => window.__game.state === 'over' && !!document.querySelector('.stats')));
+await page.screenshot({ path: '/tmp/claude-0/s/843453289033/scratchpad/fin-3.png' });
+console.log('ach', await ev(() => localStorage.getItem('summitrush.ach.v1')));
+console.log('errors', errors.slice(0, 5));
+await browser.close();

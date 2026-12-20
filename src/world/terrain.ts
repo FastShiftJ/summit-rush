@@ -96,7 +96,7 @@ export class Terrain {
     let made = 0;
     for (const ch of this.chunks.values()) {
       const dxz = Math.hypot(ch.center.x - focus.x, ch.center.z - focus.z);
-      ch.mesh.visible = dxz < this.far + 45;
+      ch.mesh.visible = dxz < this.far + 30;
       let near = 1e9;
       for (const f of foci) near = Math.min(near, Math.hypot(ch.center.x - f.x, ch.center.z - f.z));
       if (this.physics?.ready) {

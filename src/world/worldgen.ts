@@ -324,10 +324,10 @@ export class World {
     }
     // Lava (Vulkan) + Quellen (Wasser)
     const volc = this.piecesOf(3, ['shelf', 'ledge']);
-    for (let i = 0; i < 16; i++) {
-      const pos = this.placeOn(rng.pick(volc), rng, 0.94, 3.2); if (!pos) continue;
+    for (let i = 0, made = 0; i < 90 && made < 14; i++) {
+      const pos = this.placeOn(rng.pick(volc), rng, 0.93, 2.6); if (!pos) continue;
       if (tooClose(pos, 18)) continue;
-      this.pools.push({ kind: 'lava', x: pos.x, y: pos.y, z: pos.z, r: rng.range(1.8, 3.2) });
+      this.pools.push({ kind: 'lava', x: pos.x, y: pos.y, z: pos.z, r: rng.range(1.6, 2.6) }); made++;
     }
     for (const k of [1, 2, 3]) {
       const c = this.camps[k]; const p = this.pieces.find((q) => q.camp === k)!;

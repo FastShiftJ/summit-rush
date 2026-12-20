@@ -249,7 +249,7 @@ export class Game {
       case 'pitonadd': this.addPiton(d.x, d.y, d.z); break;
       case 'fx': if (d.target === this.myId) { for (const key of Object.keys(d.patch) as StatusKey[]) this.status.add(key, d.patch[key]); this.audio.heal(); this.ui.toast(`${this.nameOf(from)} hat dich behandelt`, 'good'); } break;
       case 'gave': if (d.target === this.myId) { const i = this.inv.add(d.item); if (i < 0) this.dropItem(d.item); this.ui.toast(`${this.nameOf(d.from)} gibt dir ${ITEMS[d.item as ItemId].name}`, 'good'); this.audio.ui('ok'); } break;
-      case 'life': { if (d.id !== this.myId) { const r = this.remotes.get(d.id); if (r) { r.life = d.state; if (d.state === 1) this.ui.toast(`${r.name} ist bewusstlos – hilf ${'ihm'}!`, 'bad'); if (d.state === 2) this.ui.toast(`${r.name} ist gestorben 💀`, 'bad'); } } break; }
+      case 'life': { if (d.id !== this.myId) { const r = this.remotes.get(d.id); if (r) { r.life = d.state; if (d.state === 1) this.ui.toast(`${r.name} ist bewusstlos – hilf mit E (halten)!`, 'bad'); if (d.state === 2) this.ui.toast(`${r.name} ist gestorben 💀`, 'bad'); } } break; }
       case 'toast': if (d.to === this.myId) { this.ui.toast(d.text, d.kind || ''); this.audio.ui('err'); } break;
       case 'win': this.onWin(); break;
       case 'wipe': this.ui.toast('Alle am Boden – zurück zum Checkpoint', 'bad', 4000); this.respawn(new THREE.Vector3(d.pos[0], d.pos[1], d.pos[2]), true); break;
@@ -533,7 +533,7 @@ export class Game {
   private onWin() {
     if (this.won) return; this.won = true; this.winT = 0; this.audio.win();
     const s = this.world.summit;
-    this.flareLight = new THREE.PointLight(0xff2a2a, 60, 80, 1.4); this.flareLight.position.set(s.x, s.y + 3, s.z); this.scene.add(this.flareLight);
+    this.flareLight = new THREE.PointLight(0xff2a2a, 22, 80, 1.6); this.flareLight.position.set(s.x, s.y + 3, s.z); this.scene.add(this.flareLight);
     const col = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 2.2, 38, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xff3b2e, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     col.position.set(s.x, s.y + 19, s.z); this.scene.add(col);
     const h = new THREE.Group(); const body = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe8e8ea, flatShading: true })); body.scale.set(1, 0.8, 1.6); h.add(body);
@@ -775,7 +775,7 @@ export class Game {
     if (!this.heli) return; const s = this.world.summit; const target = new THREE.Vector3(s.x + 4, s.y + 9, s.z);
     this.heli.position.lerp(target, Math.min(1, dt * 0.55)); this.heli.lookAt(target.x, this.heli.position.y, target.z); this.heli.rotateY(Math.PI);
     const rot = this.heli.getObjectByName('rotor'); if (rot) rot.rotation.y += dt * 40;
-    if (this.flareLight) this.flareLight.intensity = 50 + Math.sin(performance.now() * 0.02) * 12;
+    if (this.flareLight) this.flareLight.intensity = 20 + Math.sin(performance.now() * 0.02) * 5;
     if (this.winT > 4) this.ui.fade(Math.min(1, (this.winT - 4) / 4));
   }
 
