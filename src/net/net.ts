@@ -100,7 +100,7 @@ export class Net {
       c.on('data', (m: any) => this.onData(m, c.peer));
     }
   }
-  private dropPlayer(id: string) {
+  dropPlayer(id: string) {
     const i = this.players.findIndex((p) => p.id === id); if (i < 0) return;
     this.players.splice(i, 1); this.links.delete(id);
     this.h.left(id); this.relayRel({ t: 'left', id }); this.broadcastLobby();

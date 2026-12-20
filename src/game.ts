@@ -23,7 +23,7 @@ import { AudioSys } from './audio/audio';
 interface Remote {
   id: string; name: string; color: number; avatar: Avatar; target: THREE.Vector3; cur: THREE.Vector3; yaw: number; curYaw: number;
   mode: Mode; mv: number; cx: number; cy: number; sprint: boolean; sit: boolean; hand: boolean; item: ItemId | null; torch: boolean;
-  stamina: number; segs: number[]; life: number; speed: number; last: number; assist: string; alt: number;
+  stamina: number; segs: number[]; life: number; speed: number; last: number; assist: string; alt: number; dropped?: boolean;
 }
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const MODES: Mode[] = ['ground', 'air', 'swim', 'climb', 'rope', 'ko', 'dead'];
@@ -72,6 +72,7 @@ export class Game {
       backToMenu: () => location.reload(), swapSlots: () => {},
     }, (k) => { this.audio.start(); this.audio.ui(k); });
     this.bindInput();
+    addEventListener('pagehide', () => this.net?.close());
     this.ui.showMain();
     this.audio.volume = this.s.volume;
   }
@@ -760,7 +761,11 @@ export class Game {
       r.avatar.root.position.copy(r.cur); r.avatar.root.rotation.y = r.curYaw;
       r.avatar.animate(dt, { mode: r.mode, speed: r.speed, moveAmt: r.mv, climbX: r.cx, climbY: r.cy, sprint: r.sprint, sit: r.sit, hand: r.hand, item: r.item, torch: r.torch }, t);
       const dist = r.cur.distanceTo(this.camera.position); r.avatar.tag.visible = dist < 70; r.avatar.tag.scale.setScalar(Math.max(1, dist / 14)); r.avatar.tag.scale.set(1.5 * Math.max(1, dist / 14), 0.375 * Math.max(1, dist / 14), 1);
-      if (performance.now() - r.last > 15000 && this.multi) { /* Timeout */ }
+      if (this.multi && this.net && performance.now() - r.last > 9000 && !r.dropped) {
+        r.dropped = true;
+        if (this.net.isHost) this.net.dropPlayer(r.id);
+        else if (this.net.players.find((p) => p.id === r.id)?.host) { this.net.closed = true; this.net.h.hostLost('Die Verbindung zum Host ist abgebrochen.'); }
+      }
     }
     void sec;
   }
