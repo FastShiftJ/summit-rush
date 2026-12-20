@@ -100,7 +100,7 @@ export class World {
       const p = ps[i];
       if (r >= p.r1) {
         const t = (p.r0 - r) / (p.r0 - p.r1);
-        const s = p.kind === 'wall' ? t * t * (3 - 2 * t) : t;
+        const s = p.kind === 'wall' ? Math.pow(t, 2.2) : t;
         return p.h0 + (p.h1 - p.h0) * s;
       }
     }

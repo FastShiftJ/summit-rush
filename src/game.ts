@@ -475,7 +475,7 @@ export class Game {
       if (this.ctrl.mode !== 'ground') { this.ui.toast('Stelle dich an eine Kante', 'bad'); return false; }
       for (let d = 0.5; d <= C.edgeSearch; d += 0.3) {
         const x = p.x + fx * d, z = p.z + fz * d;
-        if (w.sdf(x, p.y - 1.3, z) > 0.6) {
+        if (w.sdf(x, p.y - 1.3, z) > 0.35) {
           const rx = p.x + fx * (d + 0.5), rz = p.z + fz * (d + 0.5);
           const bottom = down(rx, p.y, rz, C.ropeLen);
           this.req('rope', { rope: { id, x: rx, z: rz, top: p.y + 0.15, bottom, edge: true, sx: p.x + fx * Math.max(0, d - 0.9), sz: p.z + fz * Math.max(0, d - 0.9), fx: -fx, fz: -fz } });
