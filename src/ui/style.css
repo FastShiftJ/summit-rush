@@ -104,24 +104,8 @@ select { font: 600 14px var(--font); color: var(--txt); background: rgba(0,0,0,.
 #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none !important; transition: opacity .6s; }
 @media (max-width: 760px) { #team { width: 150px; } .brand h1 { font-size: 34px; } }
 
-/* Touch */
-#touch { position: fixed; inset: 0; display: none; pointer-events: none !important; }
-body.touch #touch { display: block; }
-#touch * { pointer-events: auto; }
-#tz-joy { position: absolute; left: 0; top: 0; bottom: 0; width: 45%; touch-action: none; }
-#tz-look { position: absolute; right: 0; top: 0; bottom: 0; width: 55%; touch-action: none; }
-#joy-base { display: none; position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.3); pointer-events: none !important; }
-#joy-knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,138,31,.75); box-shadow: 0 0 20px rgba(255,138,31,.5); }
-.tb { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.06)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font: 700 20px var(--font); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; touch-action: none; padding: 0; z-index: 3; }
-.tb small { font-size: 9px; margin-top: 2px; font-weight: 600; opacity: .8; }
-.tb.big { width: 92px; height: 92px; font-size: 30px; }
-.tb.sm { width: 46px; height: 46px; font-size: 16px; }
-.tb.on, .tb.tog-on { background: var(--acc); color: #1a0e00; border-color: #ffc489; }
-body.touch #helpline { display: none !important; }
-body.touch #hotbar .slot { pointer-events: auto !important; }
-body.touch #team { width: 120px; top: 70px; } body.touch #top-left { transform: scale(.85); transform-origin: top left; }
-body.touch #compass { top: 70px; }
-body.touch #prompt { top: 66%; }
-body.touch #bottom { bottom: 10px; scale: .85; }
-#touch { z-index: 5; }
-body.touch #bottom { z-index: 6; }
+/* Nur-PC-Hinweis */
+#pc-only { position: fixed; inset: 0; z-index: 99; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #1b1308, #0b0d12 60%); color: #f2f2f7; font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif; }
+#pc-only .card { max-width: 420px; padding: 32px 28px; border-radius: 28px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+#pc-only .ico { font-size: 44px; } #pc-only h1 { margin: 10px 0 6px; font-size: 28px; letter-spacing: -.02em; } #pc-only h1 b { color: #ff8a1f; }
+#pc-only p { margin: 8px 0; line-height: 1.5; color: #c7c7cc; } #pc-only small { color: #8e8e93; }

@@ -12,6 +12,7 @@ export const BAL = {
     low:    { cells: 12, shadows: false, pixelRatio: 0.75, far: 170, particles: 0.4 },
     medium: { cells: 18, shadows: true,  pixelRatio: 1,    far: 230, particles: 0.7 },
     high:   { cells: 24, shadows: true,  pixelRatio: 1.5,  far: 300, particles: 1.0 },
+    ultra:  { cells: 32, shadows: true,  pixelRatio: 2,    far: 380, particles: 1.4 },
   },
   player: {
     radius: 0.35, height: 1.8, eye: 1.62,

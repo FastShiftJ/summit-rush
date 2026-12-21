@@ -115,7 +115,7 @@ export class UI {
   showSettings(back: () => void, overlay = false) {
     const s = this.s;
     const el = $(`<div class="screen ${overlay ? 'overlay' : 'bg'}" style="${overlay ? 'background:rgba(5,6,9,.55);backdrop-filter:blur(8px)' : ''}"><div class="panel glass wide"><h2>Einstellungen</h2>
-      <div class="slider"><span>Grafikqualität</span><select id="q"><option value="low">Niedrig</option><option value="medium">Mittel</option><option value="high">Hoch</option></select></div>
+      <div class="slider"><span>Grafikqualität</span><select id="q"><option value="low">Niedrig</option><option value="medium">Mittel</option><option value="high">Hoch</option><option value="ultra">Ultra</option></select></div>
       <div class="slider"><span>Mausempfindlichkeit</span><input type="range" id="sens" min="0.2" max="3" step="0.05" value="${s.sens}"><b id="sensv"></b></div>
       <div class="slider"><span>Sichtfeld (FOV)</span><input type="range" id="fov" min="60" max="110" step="1" value="${s.fov}"><b id="fovv"></b></div>
       <div class="slider"><span>Lautstärke</span><input type="range" id="vol" min="0" max="1" step="0.01" value="${s.volume}"><b id="volv"></b></div>

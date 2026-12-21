@@ -13,9 +13,8 @@ npm run build      # Typecheck + statischer Build nach dist/
 npm run preview    # Build lokal ansehen
 ```
 
-### Touch
-Auf Touch-Geräten erscheint automatisch eine Touch-Steuerung (Joystick links, Wischen rechts = Umsehen, Buttons für Greifen, Sprung, Nutzen, E, Q, G, C, F).
-Getestet per Emulation: `node scripts/touch.mjs`.
+### Nur für PC
+Summit Rush ist ausschließlich für Desktop-Browser mit Maus und Tastatur gedacht. Auf Handys und Tablets erscheint nur ein Hinweis (zum Testen: `?forcepc`).
 
 ### Deployment auf Cloudflare Pages
 Build command: `npm run build` · Output directory: `dist` · Node ≥ 20. Es gibt keinen Server-Code; `public/_headers` setzt nur Cache-Header.
